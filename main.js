@@ -73,11 +73,11 @@ fileInput.addEventListener("change", () => {
           const variants = [rawSku, "0" + rawSku, "00" + rawSku];
           for (const skuVariant of variants) {
             const rowCols = [skuVariant, ...otherCols];
-            outputLines.push(rowCols.join(";"));
+            outputLines.push(rowCols.join("€"));
           }
         } else {
           // Non-numeric SKU: just one row
-          outputLines.push([rawSku, ...otherCols].join(";"));
+          outputLines.push([rawSku, ...otherCols].join("€"));
         }
       }
 
