@@ -30,15 +30,32 @@ fileInput.addEventListener("change", () => {
       // 1) Normalize line endings
       let text = String(originalText).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 
-      // 2) Remove all double quotes
-      text = text.replace(/"/g, "");
+      // 2) Split into lines and merge any line that does NOT start with a SKU
+      const rawLines = text.split("\n");
+      const mergedLines = [];
+      const skuRegex = /^\s*\d{7,14};/; // line starting with 7–14 digits followed by ;
 
-      // 3) Trim trailing empty lines
-      text = text
-        .split("\n")
-        .map(line => line.trimEnd())
-        .filter((line, idx, arr) => !(line === "" && idx === arr.length - 1))
-        .join("\n");
+      for (let raw of rawLines) {
+        if (raw === "") continue;
+        const line = raw.replace(/\r/g, "").trimEnd();
+
+        if (skuRegex.test(line)) {
+          // New record starting with SKU
+          mergedLines.push(line);
+        } else if (mergedLines.length > 0) {
+          // Continuation of previous record: append to last line
+          mergedLines[mergedLines.length - 1] += " " + line.trim();
+        } else {
+          // No previous line, just start with this (fallback)
+          mergedLines.push(line);
+        }
+      }
+
+      // 3) Join back into text
+      text = mergedLines.join("\n");
+
+      // 4) Remove all double quotes characters
+      text = text.replace(/"/g, "");
 
       fixedBlob = new Blob([text], { type: "text/csv;charset=utf-8" });
 
