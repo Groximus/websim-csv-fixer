@@ -81,9 +81,9 @@ fileInput.addEventListener("change", () => {
         }
       }
 
-      const text = outputLines.join("\n");
+      const outputText = outputLines.join("\n");
 
-      fixedBlob = new Blob([text], { type: "text/csv;charset=windows-1252" });
+      fixedBlob = new Blob([outputText], { type: "text/csv;charset=windows-1252" });
 
       const baseName = file.name.replace(/\.[^/.]+$/, "");
       fixedName = baseName + "_fixed.csv";
