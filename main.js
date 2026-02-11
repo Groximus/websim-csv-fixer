@@ -57,7 +57,7 @@ fileInput.addEventListener("change", () => {
       // 4) Remove all double quotes characters
       text = text.replace(/"/g, "");
 
-      fixedBlob = new Blob([text], { type: "text/csv;charset=utf-8" });
+      fixedBlob = new Blob([text], { type: "text/csv;charset=windows-1252" });
 
       const baseName = file.name.replace(/\.[^/.]+$/, "");
       fixedName = baseName + "_fixed.csv";
@@ -78,7 +78,7 @@ fileInput.addEventListener("change", () => {
     downloadBtn.disabled = true;
   };
 
-  reader.readAsText(file);
+  reader.readAsText(file, "windows-1252");
 });
 
 downloadBtn.addEventListener("click", () => {
