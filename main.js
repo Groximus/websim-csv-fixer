@@ -51,11 +51,37 @@ fileInput.addEventListener("change", () => {
         }
       }
 
-      // 3) Join back into text
-      text = mergedLines.join("\n");
+      // 3) Clean fields and duplicate SKU rows with leading zeros
+      const outputLines = [];
 
-      // 4) Remove all double quotes characters
-      text = text.replace(/"/g, "");
+      for (let line of mergedLines) {
+        const cols = line.split(";");
+        if (!cols.length) continue;
+
+        // First column: SKU (keep digits, remove quotes, keep semicolon as separator)
+        const rawSku = cols[0].trim().replace(/"/g, "");
+
+        // Other columns: remove quotes, semicolons and slashes from the text
+        const otherCols = cols.slice(1).map((c) =>
+          c.replace(/[";]/g, "").replace(/\//g, "")
+        );
+
+        const isNumericSku = /^\d+$/.test(rawSku);
+
+        if (isNumericSku) {
+          // Base SKU plus two variants with leading zeros
+          const variants = [rawSku, "0" + rawSku, "00" + rawSku];
+          for (const skuVariant of variants) {
+            const rowCols = [skuVariant, ...otherCols];
+            outputLines.push(rowCols.join(";"));
+          }
+        } else {
+          // Non-numeric SKU: just one row
+          outputLines.push([rawSku, ...otherCols].join(";"));
+        }
+      }
+
+      const text = outputLines.join("\n");
 
       fixedBlob = new Blob([text], { type: "text/csv;charset=windows-1252" });
 
